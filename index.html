@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quantum PDE Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-mark">ψ</span>
+      <div class="brand-text">
+        <h1>Quantum PDE <span>Simulator</span></h1>
+        <p class="tagline">Interactive simulations of the Schrödinger &amp; Gross–Pitaevskii equations</p>
+      </div>
+    </div>
+    <div class="status-pill" id="statusPill">
+      <span class="status-dot" id="statusDot"></span>
+      <span class="status-label" id="statusLabel">Paused</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel controls">
+      <div class="panel-head">
+        <h2>Model</h2>
+      </div>
+      <div class="field">
+        <label for="modelSelect">Governing equation</label>
+        <select id="modelSelect" class="select">
+          <option value="free">Free-particle wavepacket (Schrödinger)</option>
+          <option value="well">Finite square well (Schrödinger)</option>
+          <option value="bwell">Double-well BEC (Gross–Pitaevskii)</option>
+        </select>
+      </div>
+
+      <div class="panel-head">
+        <h2>Initial conditions</h2>
+      </div>
+      <div class="field">
+        <label for="initialWidth">Initial width <span class="mono">σ</span></label>
+        <input type="range" id="initialWidth" min="0.3" max="4" step="0.1" value="1.2" />
+        <span class="val" id="initialWidthVal">1.20</span>
+      </div>
+      <div class="field">
+        <label for="initialK">Central wavenumber <span class="mono">k₀</span></label>
+        <input type="range" id="initialK" min="-8" max="8" step="0.1" value="1.5" />
+        <span class="val" id="initialKVal">1.50</span>
+      </div>
+      <div class="field" id="kHeightRow">
+        <label for="kHeight">Central height</label>
+        <input type="range" id="kHeight" min="-6" max="6" step="0.1" value="0" />
+        <span class="val" id="kHeightVal">0.00</span>
+      </div>
+      <div class="field" id="interactionRow">
+        <label for="interaction">Interaction <span class="mono">g</span></label>
+        <input type="range" id="interaction" min="-0.5" max="0.5" step="0.01" value="-0.05" />
+        <span class="val" id="interactionVal">-0.050</span>
+      </div>
+
+      <div class="panel-head">
+        <h2>Evolution</h2>
+      </div>
+      <div class="field">
+        <label for="potential">Potential depth <span class="mono">V₀</span></label>
+        <input type="range" id="potential" min="0" max="8" step="0.1" value="3" />
+        <span class="val" id="potentialVal">3.0</span>
+      </div>
+
+      <div class="panel-head">
+        <h2>Visualization</h2>
+      </div>
+      <div class="field">
+        <label>Display</label>
+        <div class="segmented">
+          <button class="seg-btn active" data-view="density">Probability <span class="mono">|ψ|²</span></button>
+          <button class="seg-btn" data-view="real">Real part <span class="mono">Re ψ</span></button>
+          <button class="seg-btn" data-view="phase">Phase</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="speed">Time speed</label>
+        <input type="range" id="speed" min="0.1" max="5" step="0.1" value="1.5" />
+        <span class="val" id="speedVal">1.5×</span>
+      </div>
+      <div class="field">
+        <label for="resolution">Grid resolution <span class="mono">N</span></label>
+        <input type="range" id="resolution" min="80" max="240" step="10" value="160" />
+        <span class="val" id="resolutionVal">160</span>
+      </div>
+      <div class="field">
+        <label for="damping">Damping <span class="mono">γ</span></label>
+        <input type="range" id="damping" min="0" max="0.05" step="0.001" value="0" />
+        <span class="val" id="dampingVal">0.000</span>
+      </div>
+
+      <div class="controls-actions">
+        <button class="btn btn-primary" id="playBtn">▶ Play</button>
+        <button class="btn" id="stepBtn">Step</button>
+        <button class="btn" id="resetBtn">↺ Reset</button>
+      </div>
+      <div class="field stats">
+        <div class="stat"><span class="stat-label">Time</span><span class="stat-value mono" id="simTime">0.000</span></div>
+        <div class="stat"><span class="stat-label">Norm</span><span class="stat-value mono" id="normVal">1.000</span></div>
+        <div class="stat"><span class="stat-label">FPS</span><span class="stat-value mono" id="fpsVal">—</span></div>
+      </div>
+    </aside>
+
+    <section class="stage">
+      <div class="canvas-wrap">
+        <canvas id="simCanvas" width="1000" height="600"></canvas>
+        <div class="legend">
+          <span class="legend-item"><i class="swatch sw-hot"></i> High</span>
+          <span class="legend-item"><i class="swatch sw-mid"></i> Mid</span>
+          <span class="legend-item"><i class="swatch sw-cold"></i> Low</span>
+        </div>
+        <div class="axis-labels">
+          <span class="axis-x">position x</span>
+        </div>
+      </div>
+      <p class="hint">Tip: drag on the canvas to add a click-spike, or scroll to zoom the time scale.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Built with a split-step Fourier solver · runs entirely in your browser</span>
+  </footer>
+
+  <script src="physics.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
