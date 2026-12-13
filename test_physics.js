@@ -1,7 +1,7 @@
 'use strict';
 
-// Temporary validation harness for the quantum PDE physics engine.
-// Run: node --experimental-vm-modules test_physics.js
+// Validation harness for the quantum PDE physics engine.
+// Run: node test_physics.js
 
 const phys = require('./physics.js');
 
